@@ -1,98 +1,137 @@
-import express, { type Request, Response, NextFunction } from "express";
-import { registerRoutes } from "./routes";
-import { serveStatic } from "./static";
-import { createServer } from "http";
+// server/index.ts
+import express from "express";
+import cors from "cors";
 
 const app = express();
-const httpServer = createServer(app);
+const PORT = 3000;
 
-declare module "http" {
-  interface IncomingMessage {
-    rawBody: unknown;
-  }
+// middlewares
+app.use(cors());
+app.use(express.json());
+
+// ===== Типы данных =====
+interface Project {
+  id: number;
+  title: string;
+  description: string;
+  group: string;
+  spotsTotal: number;
+  spotsTaken: number;
+  deadline: string;
 }
 
-app.use(
-  express.json({
-    verify: (req, _res, buf) => {
-      req.rawBody = buf;
-    },
-  }),
-);
-
-app.use(express.urlencoded({ extended: false }));
-
-export function log(message: string, source = "express") {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-
-  console.log(`${formattedTime} [${source}] ${message}`);
+interface Application {
+  id: number;
+  projectId: number;
+  studentName: string;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
 }
 
-app.use((req, res, next) => {
-  const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
+// ===== "База данных" в памяти (для учебы) =====
+let projects: Project[] = [];
+let applications: Application[] = [];
 
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
+// ===== Маршруты =====
 
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      log(logLine);
-    }
-  });
-
-  next();
+// Проверка, что бэкенд жив
+app.get("/", (req, res) => {
+  res.send("Backend is working!");
 });
 
-(async () => {
-  await registerRoutes(httpServer, app);
+// Получить все проекты (для студента / препода / админа)
+app.get("/api/projects", (req, res) => {
+  res.json(projects);
+});
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+// Создать проект (преподаватель)
+app.post("/api/projects", (req, res) => {
+  const { title, description, group, spotsTotal, deadline } = req.body;
 
-    res.status(status).json({ message });
-    throw err;
-  });
+  const project: Project = {
+    id: Date.now(),
+    title,
+    description: description || "",
+    group: group || "",
+    spotsTotal: Number(spotsTotal) || 0,
+    spotsTaken: 0,
+    deadline: deadline || "",
+  };
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (process.env.NODE_ENV === "production") {
-    serveStatic(app);
-  } else {
-    const { setupVite } = await import("./vite");
-    await setupVite(httpServer, app);
+  projects.push(project);
+  res.status(201).json(project);
+});
+
+// Обновить проект
+app.put("/api/projects/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const { title, description, group, spotsTotal, deadline } = req.body;
+
+  const project = projects.find((p) => p.id === id);
+  if (!project) {
+    return res.status(404).json({ error: "Project not found" });
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || "5000", 10);
-  httpServer.listen(
-    {
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    },
-    () => {
-      log(`serving on port ${port}`);
-    },
-  );
-})();
+  project.title = title ?? project.title;
+  project.description = description ?? project.description;
+  project.group = group ?? project.group;
+  project.spotsTotal =
+    spotsTotal !== undefined ? Number(spotsTotal) : project.spotsTotal;
+  project.deadline = deadline ?? project.deadline;
+
+  res.json(project);
+});
+
+// Удалить проект
+app.delete("/api/projects/:id", (req, res) => {
+  const id = Number(req.params.id);
+  projects = projects.filter((p) => p.id !== id);
+
+  // удаляем связанные заявки
+  applications = applications.filter((a) => a.projectId !== id);
+
+  res.json({ success: true });
+});
+
+// Студент откликается на проект
+app.post("/api/projects/:id/apply", (req, res) => {
+  const projectId = Number(req.params.id);
+  const { studentName } = req.body;
+
+  const project = projects.find((p) => p.id === projectId);
+  if (!project) {
+    return res.status(404).json({ error: "Project not found" });
+  }
+
+  if (project.spotsTaken >= project.spotsTotal) {
+    return res.status(400).json({ error: "No spots left" });
+  }
+
+  project.spotsTaken += 1;
+
+  const application: Application = {
+    id: Date.now(),
+    projectId,
+    studentName: studentName || "Student",
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  };
+
+  applications.push(application);
+
+  res.status(201).json({
+    success: true,
+    project,
+    application,
+  });
+});
+
+// Получить все заявки (для демонстрации)
+app.get("/api/applications", (req, res) => {
+  res.json(applications);
+});
+
+// ===== Запуск сервера =====
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
