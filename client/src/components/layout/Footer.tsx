@@ -1,6 +1,9 @@
 import { Link } from "wouter";
+import { useLanguage } from "@/lib/i18n";
 
 export function Footer() {
+  const { t } = useLanguage();
+
   return (
     <footer className="bg-muted/30 border-t py-12 mt-auto">
       <div className="container mx-auto px-4 md:px-6">
@@ -11,20 +14,20 @@ export function Footer() {
                 <span className="text-primary-foreground font-bold text-xl">U</span>
               </div>
               <span className="font-heading font-bold text-xl tracking-tight">
-                UniPlace
+                {t("app_name")}
               </span>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              Connecting students with opportunities to build their future through real-world projects and internships.
+              {t("hero_desc")}
             </p>
           </div>
           
           <div>
             <h3 className="font-bold mb-4">Platform</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link href="/student" className="hover:text-primary transition-colors">For Students</Link></li>
-              <li><Link href="/teacher" className="hover:text-primary transition-colors">For Teachers</Link></li>
-              <li><Link href="/admin" className="hover:text-primary transition-colors">Administration</Link></li>
+              <li><Link href="/student" className="hover:text-primary transition-colors">{t("students")}</Link></li>
+              <li><Link href="/teacher" className="hover:text-primary transition-colors">{t("teachers")}</Link></li>
+              <li><Link href="/admin" className="hover:text-primary transition-colors">{t("admin")}</Link></li>
             </ul>
           </div>
 
@@ -47,7 +50,7 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t mt-12 pt-8 text-center text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} UniPlace. All rights reserved.
+          &copy; {new Date().getFullYear()} {t("app_name")}. {t("footer_rights")}
         </div>
       </div>
     </footer>

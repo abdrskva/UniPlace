@@ -31,13 +31,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { useState, useEffect } from "react";
 import { api, Project } from "@/lib/storage";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/lib/i18n";
 
 export default function TeacherProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
-  const [formData, setFormData] = useState({ title: "", description: "", faculty: "", spots: 3, deadline: "" });
+  const [formData, setFormData] = useState({ title: "", description: "", group: "", spots: 3, deadline: "" });
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   useEffect(() => {
     setProjects(api.getProjects());
@@ -59,7 +61,7 @@ export default function TeacherProjects() {
     setProjects(api.getProjects());
     setIsDialogOpen(false);
     setEditingProject(null);
-    setFormData({ title: "", description: "", faculty: "", spots: 3, deadline: "" });
+    setFormData({ title: "", description: "", group: "", spots: 3, deadline: "" });
   };
 
   const handleEdit = (project: Project) => {
@@ -67,7 +69,7 @@ export default function TeacherProjects() {
     setFormData({
       title: project.title,
       description: project.description,
-      faculty: project.faculty,
+      group: project.group,
       spots: project.spots,
       deadline: project.deadline
     });
@@ -85,30 +87,30 @@ export default function TeacherProjects() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight">My Projects</h2>
-            <p className="text-muted-foreground">Manage your research projects and internship offers.</p>
+            <h2 className="text-3xl font-bold tracking-tight">{t("manage_projects")}</h2>
+            <p className="text-muted-foreground">{t("role_teacher_desc")}</p>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => { setEditingProject(null); setFormData({ title: "", description: "", faculty: "", spots: 3, deadline: "" }); }}>
-                <Plus className="w-4 h-4 mr-2" /> Create Project
+              <Button onClick={() => { setEditingProject(null); setFormData({ title: "", description: "", group: "", spots: 3, deadline: "" }); }}>
+                <Plus className="w-4 h-4 mr-2" /> {t("create_project")}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
-                <DialogTitle>{editingProject ? "Edit Project" : "Create New Project"}</DialogTitle>
-                <DialogDescription>Fill in the details below.</DialogDescription>
+                <DialogTitle>{editingProject ? t("edit_project") : t("create_new_project")}</DialogTitle>
+                <DialogDescription>{t("fill_details")}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label>Project Title</Label>
+                  <Label>{t("project_title")}</Label>
                   <Input 
                     value={formData.title} 
                     onChange={(e) => setFormData({...formData, title: e.target.value})}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Description</Label>
+                  <Label>{t("desc")}</Label>
                   <Textarea 
                     value={formData.description}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
@@ -116,14 +118,14 @@ export default function TeacherProjects() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Faculty</Label>
+                    <Label>{t("group")}</Label>
                     <Input 
-                      value={formData.faculty}
-                      onChange={(e) => setFormData({...formData, faculty: e.target.value})}
+                      value={formData.group}
+                      onChange={(e) => setFormData({...formData, group: e.target.value})}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Spots</Label>
+                    <Label>{t("spots")}</Label>
                     <Input 
                       type="number" 
                       value={formData.spots}
@@ -132,7 +134,7 @@ export default function TeacherProjects() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Deadline</Label>
+                  <Label>{t("deadline")}</Label>
                   <Input 
                     type="date" 
                     value={formData.deadline}
@@ -141,7 +143,7 @@ export default function TeacherProjects() {
                 </div>
               </div>
               <DialogFooter>
-                <Button onClick={handleSubmit}>{editingProject ? "Save Changes" : "Create Project"}</Button>
+                <Button onClick={handleSubmit}>{editingProject ? t("save") : t("create_project")}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -152,11 +154,11 @@ export default function TeacherProjects() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Spots</TableHead>
-                  <TableHead>Deadline</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("project_title")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
+                  <TableHead>{t("spots")}</TableHead>
+                  <TableHead>{t("deadline")}</TableHead>
+                  <TableHead className="text-right">{t("actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -175,10 +177,10 @@ export default function TeacherProjects() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleEdit(project)}>
-                            <Edit className="w-4 h-4 mr-2" /> Edit
+                            <Edit className="w-4 h-4 mr-2" /> {t("edit")}
                           </DropdownMenuItem>
                           <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(project.id)}>
-                            <Trash2 className="w-4 h-4 mr-2" /> Delete
+                            <Trash2 className="w-4 h-4 mr-2" /> {t("delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

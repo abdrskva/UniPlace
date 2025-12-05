@@ -3,11 +3,13 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, ArrowRight, Users, Shield, Award, Lightbulb } from "lucide-react";
-import { motion } from "framer-motion";
 import heroImage from "@assets/generated_images/modern_university_students_collaborating_in_a_bright_campus_atrium.png";
 import { Link } from "wouter";
+import { useLanguage } from "@/lib/i18n";
 
 export default function Home() {
+  const { t } = useLanguage();
+
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans">
       <Navbar />
@@ -19,21 +21,20 @@ export default function Home() {
           <div className="flex flex-col md:flex-row items-center gap-12">
             <div className="flex-1 space-y-6">
               <div className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent bg-primary/10 text-primary hover:bg-primary/20">
-                🚀 The Future of Internships
+                {t("hero_tag")}
               </div>
               <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight lg:text-7xl bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
-                Connect. Learn. <br />
-                <span className="text-primary">Build Your Future.</span>
+                {t("hero_title")}
               </h1>
               <p className="text-xl text-muted-foreground max-w-[600px] leading-relaxed">
-                UniPlace is the central hub for university projects and internships. Bridging the gap between academic theory and real-world practice.
+                {t("hero_desc")}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
                 <Button size="lg" className="h-12 px-8 text-base shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all hover:-translate-y-1" asChild>
-                  <Link href="/register">Get Started Now</Link>
+                  <Link href="/register">{t("get_started")}</Link>
                 </Button>
                 <Button size="lg" variant="outline" className="h-12 px-8 text-base border-primary/20 hover:bg-primary/5" asChild>
-                  <Link href="/student">Browse Projects</Link>
+                  <Link href="/student">{t("browse_projects")}</Link>
                 </Button>
               </div>
             </div>
@@ -53,15 +54,15 @@ export default function Home() {
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold tracking-tight mb-4">Why UniPlace?</h2>
-            <p className="text-muted-foreground text-lg">We solve the disconnect between students needing experience and projects needing talent.</p>
+            <h2 className="text-3xl font-bold tracking-tight mb-4">{t("why_uniplace")}</h2>
+            <p className="text-muted-foreground text-lg">{t("why_desc")}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { title: "Scattered Info", desc: "No more digging through endless emails to find opportunities.", icon: Lightbulb },
-              { title: "Missed Deadlines", desc: "Centralized tracking ensures you never miss a submission date.", icon: Award },
-              { title: "Lack of Feedback", desc: "Direct communication channels with mentors and supervisors.", icon: Users },
-              { title: "Verification", desc: "Official academic records of your project contributions.", icon: Shield },
+              { title: t("problem_1_title"), desc: t("problem_1_desc"), icon: Lightbulb },
+              { title: t("problem_2_title"), desc: t("problem_2_desc"), icon: Award },
+              { title: t("problem_3_title"), desc: t("problem_3_desc"), icon: Users },
+              { title: t("problem_4_title"), desc: t("problem_4_desc"), icon: Shield },
             ].map((item, i) => (
               <Card key={i} className="border-none shadow-md hover:shadow-lg transition-all hover:-translate-y-1 bg-background">
                 <CardHeader>
@@ -87,21 +88,21 @@ export default function Home() {
                 <div className="space-y-4 mt-8">
                    <div className="bg-primary/5 p-6 rounded-2xl h-40 flex flex-col justify-center items-center text-center border border-primary/10">
                       <h3 className="font-bold text-3xl text-primary">500+</h3>
-                      <p className="text-sm text-muted-foreground">Active Projects</p>
+                      <p className="text-sm text-muted-foreground">{t("stats_active")}</p>
                    </div>
                    <div className="bg-muted p-6 rounded-2xl h-40 flex flex-col justify-center items-center text-center">
                       <h3 className="font-bold text-3xl">1200+</h3>
-                      <p className="text-sm text-muted-foreground">Students Placed</p>
+                      <p className="text-sm text-muted-foreground">{t("stats_students")}</p>
                    </div>
                 </div>
                 <div className="space-y-4">
                    <div className="bg-muted p-6 rounded-2xl h-40 flex flex-col justify-center items-center text-center">
                       <h3 className="font-bold text-3xl">50+</h3>
-                      <p className="text-sm text-muted-foreground">Partner Companies</p>
+                      <p className="text-sm text-muted-foreground">{t("stats_partners")}</p>
                    </div>
                    <div className="bg-primary/5 p-6 rounded-2xl h-40 flex flex-col justify-center items-center text-center border border-primary/10">
                       <h3 className="font-bold text-3xl text-primary">98%</h3>
-                      <p className="text-sm text-muted-foreground">Success Rate</p>
+                      <p className="text-sm text-muted-foreground">{t("stats_success")}</p>
                    </div>
                 </div>
              </div>
@@ -132,14 +133,14 @@ export default function Home() {
       <section className="py-20 bg-primary text-primary-foreground">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold mb-4">Who is UniPlace for?</h2>
+            <h2 className="text-3xl font-bold mb-4">{t("why_uniplace")}</h2>
             <p className="text-primary-foreground/80 text-lg">Tailored experiences for every stakeholder in the ecosystem.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { role: "Students", desc: "Find internships, manage projects, and build your portfolio." },
-              { role: "Teachers", desc: "Create projects, mentor students, and track academic progress." },
-              { role: "Administrators", desc: "Oversee the entire process, generate reports, and manage data." }
+              { role: t("role_student"), desc: t("role_student_desc") },
+              { role: t("role_teacher"), desc: t("role_teacher_desc") },
+              { role: t("role_admin"), desc: t("role_admin_desc") }
             ].map((item, i) => (
               <div key={i} className="bg-white/10 backdrop-blur-sm p-8 rounded-xl border border-white/20 hover:bg-white/20 transition-colors">
                 <h3 className="text-2xl font-bold mb-4">{item.role}</h3>

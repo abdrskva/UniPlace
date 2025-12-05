@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useLocation, Link } from "wouter";
+import { useLanguage } from "@/lib/i18n";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -29,6 +30,7 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const { theme, setTheme } = useTheme();
   const [location, setLocation] = useLocation();
+  const { language, setLanguage, t } = useLanguage();
 
   // Generate breadcrumbs
   const pathSegments = location.split('/').filter(Boolean);
@@ -54,7 +56,7 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
           {/* Breadcrumbs & Role Switcher */}
           <div className="flex items-center gap-6">
             <div className="flex items-center text-sm text-muted-foreground">
-               <Link href="/" className="hover:text-primary transition-colors">Home</Link>
+               <Link href="/" className="hover:text-primary transition-colors">{t("home")}</Link>
                {breadcrumbs.map((crumb, i) => (
                  <div key={i} className="flex items-center">
                    <ChevronRight className="w-4 h-4 mx-1" />
@@ -70,15 +72,15 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 mr-4 bg-muted/50 p-1 rounded-lg border">
-               <span className="text-xs font-medium px-2 text-muted-foreground">View as:</span>
+               <span className="text-xs font-medium px-2 text-muted-foreground">{t("view_as")}</span>
                <Select value={role} onValueChange={handleRoleChange}>
                  <SelectTrigger className="h-7 w-[100px] border-none shadow-none bg-transparent text-xs focus:ring-0">
                    <SelectValue placeholder="Select Role" />
                  </SelectTrigger>
                  <SelectContent>
-                   <SelectItem value="student">Student</SelectItem>
-                   <SelectItem value="teacher">Teacher</SelectItem>
-                   <SelectItem value="admin">Admin</SelectItem>
+                   <SelectItem value="student">{t("student")}</SelectItem>
+                   <SelectItem value="teacher">{t("role_teacher").slice(0,-1)}</SelectItem> {/* Hack for singular */}
+                   <SelectItem value="admin">{t("admin")}</SelectItem>
                  </SelectContent>
                </Select>
             </div>
@@ -100,9 +102,9 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem>English</DropdownMenuItem>
-                <DropdownMenuItem>Русский</DropdownMenuItem>
-                <DropdownMenuItem>Кыргызча</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('en')} className={language === 'en' ? 'bg-muted' : ''}>English</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('ru')} className={language === 'ru' ? 'bg-muted' : ''}>Русский</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('kg')} className={language === 'kg' ? 'bg-muted' : ''}>Кыргызча</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 

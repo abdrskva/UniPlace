@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useLanguage } from "@/lib/i18n";
 
 interface SidebarProps {
   role: "student" | "teacher" | "admin";
@@ -21,31 +22,32 @@ interface SidebarProps {
 
 export function Sidebar({ role }: SidebarProps) {
   const [location] = useLocation();
+  const { t } = useLanguage();
 
   const commonLinks = [
-    { name: "Dashboard", href: `/${role}`, icon: LayoutDashboard },
-    { name: "Profile", href: "/profile", icon: Users },
+    { name: t("dashboard"), href: `/${role}`, icon: LayoutDashboard },
+    { name: t("profile"), href: "/profile", icon: Users },
   ];
 
   const roleLinks = {
     student: [
-      { name: "Projects", href: "/student/projects", icon: FolderOpen },
-      { name: "My Applications", href: "/student/applications", icon: FileText },
-      { name: "Calendar", href: "/student/calendar", icon: Calendar },
-      { name: "Chat", href: "/student/chat", icon: MessageSquare },
+      { name: t("my_projects"), href: "/student/projects", icon: FolderOpen },
+      { name: t("my_apps"), href: "/student/applications", icon: FileText },
+      { name: t("calendar"), href: "/student/calendar", icon: Calendar },
+      { name: t("chat"), href: "/student/chat", icon: MessageSquare },
     ],
     teacher: [
-      { name: "My Projects", href: "/teacher/projects", icon: FolderOpen },
-      { name: "Applications", href: "/teacher/applications", icon: FileText },
-      { name: "Statistics", href: "/teacher/stats", icon: PieChart },
-      { name: "Calendar", href: "/teacher/calendar", icon: Calendar },
-      { name: "Chat", href: "/teacher/chat", icon: MessageSquare },
+      { name: t("manage_projects"), href: "/teacher/projects", icon: FolderOpen },
+      { name: t("student_apps"), href: "/teacher/applications", icon: FileText },
+      { name: t("reports"), href: "/teacher/stats", icon: PieChart },
+      { name: t("calendar"), href: "/teacher/calendar", icon: Calendar },
+      { name: t("chat"), href: "/teacher/chat", icon: MessageSquare },
     ],
     admin: [
-      { name: "All Students", href: "/admin/students", icon: Users },
-      { name: "All Projects", href: "/admin/projects", icon: FolderOpen },
-      { name: "Reports", href: "/admin/reports", icon: FileText },
-      { name: "Settings", href: "/admin/settings", icon: Settings },
+      { name: t("all_students"), href: "/admin/students", icon: Users },
+      { name: t("all_projects"), href: "/admin/projects", icon: FolderOpen },
+      { name: t("reports"), href: "/admin/reports", icon: FileText },
+      { name: t("settings"), href: "/admin/settings", icon: Settings },
     ],
   };
 
@@ -59,7 +61,7 @@ export function Sidebar({ role }: SidebarProps) {
             <span className="text-primary-foreground font-bold text-xl">U</span>
           </div>
           <span className="font-heading font-bold text-xl tracking-tight text-sidebar-foreground">
-            UniPlace
+            {t("app_name")}
           </span>
         </Link>
       </div>
@@ -106,7 +108,7 @@ export function Sidebar({ role }: SidebarProps) {
         <Button variant="outline" className="w-full justify-start text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/20" size="sm" asChild>
           <Link href="/login">
             <LogOut className="w-4 h-4 mr-2" />
-            Sign Out
+            {t("logout")}
           </Link>
         </Button>
       </div>

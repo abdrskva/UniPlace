@@ -7,10 +7,12 @@ import { useState, useEffect } from "react";
 import { api, Application } from "@/lib/storage";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/lib/i18n";
 
 export default function TeacherApplications() {
   const [applications, setApplications] = useState<Application[]>([]);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   useEffect(() => {
     setApplications(api.getApplications());
@@ -29,23 +31,23 @@ export default function TeacherApplications() {
     <DashboardLayout role="teacher">
       <div className="space-y-6">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Student Applications</h2>
-          <p className="text-muted-foreground">Review and manage incoming applications.</p>
+          <h2 className="text-3xl font-bold tracking-tight">{t("student_apps")}</h2>
+          <p className="text-muted-foreground">{t("review_apps")}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Pending Review</CardTitle>
+            <CardTitle>{t("pending_review")}</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Project</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("student")}</TableHead>
+                  <TableHead>{t("project")}</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
+                  <TableHead className="text-right">{t("actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

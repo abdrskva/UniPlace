@@ -7,12 +7,14 @@ import { Search, Filter } from "lucide-react";
 import { useState, useEffect } from "react";
 import { api, Project, Application } from "@/lib/storage";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/lib/i18n";
 
 export default function StudentProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [search, setSearch] = useState("");
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   useEffect(() => {
     setProjects(api.getProjects());
@@ -22,7 +24,8 @@ export default function StudentProjects() {
   const handleApply = (project: Project) => {
     const user = api.getUser(); // Mock current user
     api.applyToProject(project.id, user.id, user.name, project.title);
-    setApplications(api.getApplications()); // Refresh
+    setApplications(api.getApplications()); // Refresh applications
+    setProjects(api.getProjects()); // Refresh projects (for spots update)
     toast({
       title: "Application Submitted",
       description: `You have applied to ${project.title}`,
@@ -42,22 +45,22 @@ export default function StudentProjects() {
     <DashboardLayout role="student">
       <div className="space-y-6">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Browse Projects</h2>
-          <p className="text-muted-foreground">Find and apply to internship opportunities.</p>
+          <h2 className="text-3xl font-bold tracking-tight">{t("browse_projects")}</h2>
+          <p className="text-muted-foreground">{t("role_student_desc")}</p>
         </div>
 
         <div className="flex gap-4">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="Search projects..." 
+              placeholder={t("search")}
               className="pl-9" 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <Button variant="outline">
-            <Filter className="w-4 h-4 mr-2" /> Filter
+            <Filter className="w-4 h-4 mr-2" /> {t("filter")}
           </Button>
         </div>
 
@@ -70,13 +73,13 @@ export default function StudentProjects() {
               <Card key={project.id} className="flex flex-col h-full hover:shadow-md transition-shadow">
                 <CardHeader>
                   <div className="flex justify-between items-start mb-2">
-                    <Badge variant="outline">{project.faculty}</Badge>
+                    <Badge variant="outline">{project.group}</Badge>
                     <Badge variant={isFull ? "secondary" : "default"}>
-                      {project.spots - project.taken} spots left
+                       {isFull ? t("full") : `${project.taken} / ${project.spots} ${t("spots")}`}
                     </Badge>
                   </div>
                   <CardTitle className="text-xl line-clamp-2">{project.title}</CardTitle>
-                  <CardDescription>Due: {new Date(project.deadline).toLocaleDateString()}</CardDescription>
+                  <CardDescription>{t("deadline")}: {new Date(project.deadline).toLocaleDateString()}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1">
                   <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
@@ -96,7 +99,7 @@ export default function StudentProjects() {
                     disabled={isApplied || isFull}
                     onClick={() => handleApply(project)}
                   >
-                    {isApplied ? "Applied" : isFull ? "Full" : "Apply Now"}
+                    {isApplied ? t("applied") : isFull ? t("full") : t("apply_now")}
                   </Button>
                 </CardFooter>
               </Card>

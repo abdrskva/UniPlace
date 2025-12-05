@@ -1,15 +1,17 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Users, BarChart3, ArrowRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Plus, Users, BarChart3 } from "lucide-react";
 import { api, Project, Application } from "@/lib/storage";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
+import { useLanguage } from "@/lib/i18n";
+import { Badge } from "@/components/ui/badge";
 
 export default function TeacherDashboard() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
+  const { t } = useLanguage();
 
   useEffect(() => {
     setProjects(api.getProjects());
@@ -22,10 +24,10 @@ export default function TeacherDashboard() {
     <DashboardLayout role="teacher">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-3xl font-bold tracking-tight">Teacher Dashboard</h2>
+          <h2 className="text-3xl font-bold tracking-tight">{t("teacher_dashboard")}</h2>
           <Button asChild>
             <Link href="/teacher/projects">
-               <Plus className="w-4 h-4 mr-2" /> Manage Projects
+               <Plus className="w-4 h-4 mr-2" /> {t("manage_projects")}
             </Link>
           </Button>
         </div>
@@ -34,32 +36,30 @@ export default function TeacherDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
+              <CardTitle className="text-sm font-medium">{t("active_projects")}</CardTitle>
               <BarChart3 className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{projects.length}</div>
-              <p className="text-xs text-muted-foreground">Total projects posted</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pending Applications</CardTitle>
+              <CardTitle className="text-sm font-medium">{t("pending_apps")}</CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{pendingApps}</div>
-              <p className="text-xs text-muted-foreground">Requires attention</p>
+              <p className="text-xs text-muted-foreground">{t("requires_attention")}</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Students</CardTitle>
+              <CardTitle className="text-sm font-medium">{t("total_students")}</CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">45</div>
-              <p className="text-xs text-muted-foreground">Across all projects</p>
             </CardContent>
           </Card>
         </div>
@@ -67,8 +67,8 @@ export default function TeacherDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Recent Projects</CardTitle>
-              <Button variant="link" asChild><Link href="/teacher/projects">View All</Link></Button>
+              <CardTitle>{t("recent_projects")}</CardTitle>
+              <Button variant="link" asChild><Link href="/teacher/projects">{t("view_all")}</Link></Button>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -79,7 +79,7 @@ export default function TeacherDashboard() {
                       <p className="text-sm text-muted-foreground">{p.taken} / {p.spots} spots taken</p>
                     </div>
                     <div className={`text-sm font-medium ${p.taken >= p.spots ? 'text-red-500' : 'text-green-500'}`}>
-                      {p.taken >= p.spots ? 'Full' : 'Open'}
+                      {p.taken >= p.spots ? t("full") : 'Open'}
                     </div>
                   </div>
                 ))}
@@ -89,8 +89,8 @@ export default function TeacherDashboard() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Recent Applications</CardTitle>
-              <Button variant="link" asChild><Link href="/teacher/applications">View All</Link></Button>
+              <CardTitle>{t("recent_apps")}</CardTitle>
+              <Button variant="link" asChild><Link href="/teacher/applications">{t("view_all")}</Link></Button>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">

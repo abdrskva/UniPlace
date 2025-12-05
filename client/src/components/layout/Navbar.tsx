@@ -9,11 +9,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme } from "next-themes";
+import { useLanguage, Language } from "@/lib/i18n";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
   const { theme, setTheme } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -25,10 +27,10 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "Students", href: "/student" },
-    { name: "Teachers", href: "/teacher" },
-    { name: "Admin", href: "/admin" },
+    { name: t("home"), href: "/" },
+    { name: t("students"), href: "/student" },
+    { name: t("teachers"), href: "/teacher" },
+    { name: t("admin"), href: "/admin" },
   ];
 
   return (
@@ -47,7 +49,7 @@ export function Navbar() {
               <span className="text-primary-foreground font-bold text-xl">U</span>
             </div>
             <span className="font-heading font-bold text-xl tracking-tight">
-              UniPlace
+              {t("app_name")}
             </span>
           </Link>
 
@@ -56,7 +58,7 @@ export function Navbar() {
             <div className="flex items-center gap-6">
               {navLinks.map((link) => (
                 <Link 
-                  key={link.name} 
+                  key={link.href} 
                   href={link.href}
                   className={`text-sm font-medium transition-colors hover:text-primary ${
                     location === link.href
@@ -85,21 +87,22 @@ export function Navbar() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="rounded-full">
                     <Globe className="h-5 w-5" />
+                    <span className="sr-only">Switch language</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem>English</DropdownMenuItem>
-                  <DropdownMenuItem>Русский</DropdownMenuItem>
-                  <DropdownMenuItem>Кыргызча</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setLanguage('en')} className={language === 'en' ? 'bg-muted' : ''}>English</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setLanguage('ru')} className={language === 'ru' ? 'bg-muted' : ''}>Русский</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setLanguage('kg')} className={language === 'kg' ? 'bg-muted' : ''}>Кыргызча</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
               <Button variant="ghost" className="font-medium" asChild>
-                <Link href="/login">Log In</Link>
+                <Link href="/login">{t("login")}</Link>
               </Button>
               
               <Button className="font-medium shadow-lg shadow-primary/20" asChild>
-                <Link href="/register">Get Started</Link>
+                <Link href="/register">{t("register")}</Link>
               </Button>
             </div>
           </div>
@@ -119,7 +122,7 @@ export function Navbar() {
         <div className="md:hidden bg-background border-b p-4 flex flex-col gap-4 animate-in slide-in-from-top-5">
           {navLinks.map((link) => (
             <Link 
-              key={link.name} 
+              key={link.href} 
               href={link.href}
               className="block py-2 text-base font-medium hover:text-primary"
               onClick={() => setIsOpen(false)}
@@ -129,10 +132,10 @@ export function Navbar() {
           ))}
           <div className="border-t pt-4 flex flex-col gap-3">
             <Button variant="outline" className="w-full justify-center" asChild>
-              <Link href="/login">Log In</Link>
+              <Link href="/login">{t("login")}</Link>
             </Button>
             <Button className="w-full justify-center" asChild>
-              <Link href="/register">Get Started</Link>
+              <Link href="/register">{t("register")}</Link>
             </Button>
           </div>
         </div>

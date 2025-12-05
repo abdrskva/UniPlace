@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { faculties } from "@/lib/mockData";
+import { useLanguage } from "@/lib/i18n";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name is too short"),
@@ -31,6 +32,7 @@ const registerSchema = z.object({
 
 export default function Register() {
   const [, setLocation] = useLocation();
+  const { t } = useLanguage();
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -51,9 +53,9 @@ export default function Register() {
           <div className="w-12 h-12 bg-primary rounded-lg mx-auto mb-4 flex items-center justify-center">
              <span className="text-primary-foreground font-bold text-xl">U</span>
           </div>
-          <CardTitle className="text-2xl font-bold">Create an account</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t("create_account")}</CardTitle>
           <CardDescription>
-            Join UniPlace to start your journey
+            {t("join_uniplace")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -65,7 +67,7 @@ export default function Register() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full Name</FormLabel>
+                      <FormLabel>{t("full_name")}</FormLabel>
                       <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
@@ -76,7 +78,7 @@ export default function Register() {
                   name="id"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>University ID</FormLabel>
+                      <FormLabel>{t("uni_id")}</FormLabel>
                       <FormControl><Input placeholder="12345678" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
@@ -90,7 +92,7 @@ export default function Register() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>{t("email")}</FormLabel>
                       <FormControl><Input placeholder="john@uni.edu" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
@@ -101,11 +103,11 @@ export default function Register() {
                   name="role"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Role</FormLabel>
+                      <FormLabel>{t("role")}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a role" />
+                            <SelectValue placeholder={t("select_role")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -125,11 +127,11 @@ export default function Register() {
                 name="faculty"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Faculty</FormLabel>
+                    <FormLabel>{t("faculty")}</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select faculty" />
+                          <SelectValue placeholder={t("select_faculty")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -147,7 +149,7 @@ export default function Register() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel>{t("password")}</FormLabel>
                       <FormControl><Input type="password" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
@@ -158,7 +160,7 @@ export default function Register() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Confirm Password</FormLabel>
+                      <FormLabel>{t("confirm_pass")}</FormLabel>
                       <FormControl><Input type="password" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
@@ -167,15 +169,15 @@ export default function Register() {
               </div>
 
               <Button type="submit" className="w-full h-11 mt-2 shadow-lg shadow-primary/20">
-                Create Account
+                {t("create_account")}
               </Button>
             </form>
           </Form>
         </CardContent>
         <CardFooter className="justify-center text-sm text-muted-foreground">
-          Already have an account?{" "}
+          {t("already_account")}{" "}
           <Link href="/login">
-            <a className="text-primary font-medium hover:underline ml-1">Sign in</a>
+            <a className="text-primary font-medium hover:underline ml-1">{t("sign_in")}</a>
           </Link>
         </CardFooter>
       </Card>

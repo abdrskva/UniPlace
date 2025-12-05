@@ -18,7 +18,7 @@ export interface Project {
   id: string;
   title: string;
   description: string;
-  faculty: string;
+  group: string; // Renamed from faculty
   status: "Open" | "In Progress" | "Completed";
   deadline: string;
   spots: number;
@@ -41,7 +41,7 @@ export interface Deadline {
   id: string;
   title: string;
   date: string;
-  status: "Upcoming" | "Overdue" | "On Track";
+  status: "Upcoming" | "Overdue" | "On Track" | "Due Soon";
   projectId?: string;
 }
 
@@ -81,7 +81,7 @@ const INITIAL_PROJECTS: Project[] = [
     id: "p1",
     title: "AI-Powered Chatbot for Campus Support",
     description: "Developing a chatbot using NLP to assist students with common campus queries like schedules, locations, and events.",
-    faculty: "Computer Science",
+    group: "CS-201",
     status: "Open",
     deadline: "2025-05-15",
     spots: 3,
@@ -93,7 +93,7 @@ const INITIAL_PROJECTS: Project[] = [
     id: "p2",
     title: "Smart Greenhouse Monitoring System",
     description: "IoT based system to monitor and control temperature, humidity, and soil moisture in the university greenhouse.",
-    faculty: "Engineering",
+    group: "ENG-301",
     status: "In Progress",
     deadline: "2025-04-20",
     spots: 4,
@@ -105,7 +105,7 @@ const INITIAL_PROJECTS: Project[] = [
     id: "p3",
     title: "Digital Marketing Strategy for Local NGO",
     description: "Creating and implementing a comprehensive digital marketing campaign for a partner NGO to increase awareness.",
-    faculty: "Business",
+    group: "BUS-102",
     status: "Open",
     deadline: "2025-06-01",
     spots: 2,
@@ -227,6 +227,14 @@ export const api = {
     // TODO: Replace with API call
     const projects = api.getProjects();
     set(STORAGE_KEYS.PROJECTS, projects.filter(p => p.id !== id));
+    
+    // Cascade delete (hide applications)
+    const apps = api.getApplications();
+    set(STORAGE_KEYS.APPLICATIONS, apps.filter(a => a.projectId !== id));
+    
+    // Cascade delete deadlines
+    const deadlines = api.getDeadlines();
+    set(STORAGE_KEYS.DEADLINES, deadlines.filter(d => d.projectId !== id));
   },
 
   // Applications
@@ -244,6 +252,14 @@ export const api = {
       status: "Pending"
     };
     set(STORAGE_KEYS.APPLICATIONS, [newApp, ...apps]);
+    
+    // Increment taken spots immediately when applying (simplification as per requirement)
+    const projects = api.getProjects();
+    const project = projects.find(p => p.id === projectId);
+    if (project) {
+        api.updateProject(projectId, { taken: project.taken + 1 });
+    }
+    
     return newApp;
   },
   updateApplicationStatus: (id: string, status: Application["status"]) => {
@@ -252,22 +268,34 @@ export const api = {
     const updated = apps.map(a => a.id === id ? { ...a, status } : a);
     set(STORAGE_KEYS.APPLICATIONS, updated);
     
-    // Also update project spots if approved
-    if (status === "Approved") {
-      const app = apps.find(a => a.id === id);
-      if (app) {
-         const projects = api.getProjects();
-         const project = projects.find(p => p.id === app.projectId);
-         if (project) {
-             api.updateProject(project.id, { taken: project.taken + 1 });
-         }
-      }
-    }
+    // NOTE: We already incremented spots on application creation for this mock logic.
+    // If we wanted to only increment on APPROVAL, we would move the logic here.
+    // However, the user requirement said "When a student clicks Apply... Increase the filled spots counter".
+    
     return updated.find(a => a.id === id);
   },
 
   // Deadlines
-  getDeadlines: () => get<Deadline[]>(STORAGE_KEYS.DEADLINES, INITIAL_DEADLINES),
+  getDeadlines: () => {
+    const deadlines = get<Deadline[]>(STORAGE_KEYS.DEADLINES, INITIAL_DEADLINES);
+    // Update status based on date
+    return deadlines.map(d => {
+       const deadlineDate = new Date(d.date);
+       const today = new Date();
+       today.setHours(0,0,0,0);
+       
+       const diffTime = deadlineDate.getTime() - today.getTime();
+       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+       
+       let status: Deadline["status"] = d.status;
+       
+       if (diffDays < 0) status = "Overdue";
+       else if (diffDays <= 3) status = "Due Soon";
+       else if (status === "Overdue" && diffDays >= 0) status = "Upcoming"; // Reset if date changed
+       
+       return { ...d, status };
+    });
+  },
   addDeadline: (deadline: Omit<Deadline, "id">) => {
      // TODO: Replace with API call
      const deadlines = api.getDeadlines();
@@ -280,6 +308,11 @@ export const api = {
      const deadlines = api.getDeadlines();
      const updated = deadlines.map(d => d.id === id ? { ...d, ...updates } : d);
      set(STORAGE_KEYS.DEADLINES, updated);
+  },
+  deleteDeadline: (id: string) => {
+      // TODO: Replace with API call
+      const deadlines = api.getDeadlines();
+      set(STORAGE_KEYS.DEADLINES, deadlines.filter(d => d.id !== id));
   },
 
   // Chat

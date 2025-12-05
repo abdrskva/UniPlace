@@ -1,0 +1,83 @@
+You have already created a UniPlace frontend with Teacher Dashboard → “My Projects” page, where the teacher can create and edit projects (with fields like Title, Description, Faculty, Spots, Deadline), and the Student Dashboard where students can see projects and apply.
+
+Now UPDATE the existing code instead of rewriting from scratch. I want the following improvements:
+
+1) Spots logic (available places for each project)
+
+- For each project, treat the “Spots” field as the total number of available seats for students.
+- In the UI, always display it as “X / Y”, where:
+  - Y = total spots
+  - X = number of currently taken spots (students who have applied and are approved, or at least applied).
+- When a student clicks “Apply” to a project:
+  - Add a new application as you already do (or as a new object in the applications list).
+  - Increase the “filled spots” counter for that project.
+  - Update the “X / Y” display in Teacher and Student views.
+- When a project is full (X == Y):
+  - Show status like “Full” or “No spots left”.
+  - Optionally disable the “Apply” button for students (or show it as disabled).
+- If you already have an “Applications” table or list:
+  - Make sure the counts are derived from the number of applications (or approved applications) related to that project.
+
+2) Replace “Faculty” with “Group” in Teacher project form
+
+- On the “Create Project” and “Edit Project” modal for teachers:
+  - Rename the label “Faculty” to “Group” (for example: “Group” or “Student Group”).
+  - Change the underlying field name if needed (e.g. project.group instead of project.faculty).
+- Update all displays where Faculty is shown for a project to show Group instead.
+
+3) Make demo/example projects editable (not hard-coded read-only)
+
+- If there are some initial demo projects (e.g., “AI-Powered Chatbot”, “Smart Greenhouse Monitoring”, etc.):
+  - Make sure these are part of the same projects data structure as newly created projects.
+  - They must be editable via the same “Edit Project” modal and deletable via the same “Delete” action.
+  - Do NOT hard-code them as static HTML rows. Store them in a JS array / state and render from that array.
+
+4) Deleting projects
+
+- Ensure that the “Delete” action in the teacher’s “My Projects” table:
+  - Actually removes the project from the data source (array / state).
+  - Immediately removes it from the table UI.
+  - Also removes it from:
+    - Student “Projects” list.
+    - Any “Applications” related to that project (or at least hides them, since the project no longer exists).
+- If you are using localStorage, make sure deletion is also reflected there.
+
+5) Calendar and deadlines behavior
+
+- There is already a Calendar / Deadlines section. Improve it so that:
+  - Deadlines are stored in a structured array of objects, e.g.:
+    { id, projectId, title, date, status }
+    where status can be: "normal", "upcoming", "dueSoon", "overdue".
+  - Provide a simple form to add/edit a deadline:
+    - Fields: Title (e.g. “Submit report”), Project (dropdown), Date.
+    - Button: “Add deadline”.
+  - When the date is close or passed:
+    - If the deadline date is in the past → mark as “overdue” and display in red.
+    - If the deadline is in the next few days → mark as “dueSoon” and display in yellow or with an icon.
+  - On the calendar / list view:
+    - Show visual markers on dates that have deadlines (for example, colored dots or colored date cells).
+    - Show a list under the calendar like “On 06.12.2025 – Submit project for [Project Title]”.
+- Make deadlines editable:
+  - Clicking on a deadline in the list should open a small edit form or modal.
+  - Allow changing the date or title, and updating/saving the deadline.
+  - Allow deleting a deadline.
+
+- If you already use localStorage, also store deadlines there so that they survive page reload.
+
+6) General UX improvements for convenience
+
+- Ensure that:
+  - All tables are properly aligned, with enough spacing and readable text.
+  - Buttons like “Create Project”, “Edit”, “Delete”, “Apply” have clear hover states.
+  - The current page (“My Projects”, “Applications”, “Calendar”, “Chat”) is clearly highlighted in the sidebar.
+- Make sure that all new logic (spots count, deadlines, delete) is encapsulated in clean functions or React handlers, so that later they can be replaced with real API calls. Add comments like:
+  // TODO: replace with backend API call here
+
+7) Return the updated code
+
+- Return all updated files (components, JS logic or React code) that include:
+  - Spots calculation and update when students apply.
+  - “Faculty” renamed to “Group”.
+  - Editable demo projects.
+  - Working delete for projects.
+  - Editable deadlines and colored indicators (overdue dates in red or clearly marked).

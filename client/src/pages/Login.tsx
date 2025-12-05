@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useLanguage } from "@/lib/i18n";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -21,6 +22,7 @@ const loginSchema = z.object({
 
 export default function Login() {
   const [, setLocation] = useLocation();
+  const { t } = useLanguage();
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -45,9 +47,9 @@ export default function Login() {
           <div className="w-12 h-12 bg-primary rounded-lg mx-auto mb-4 flex items-center justify-center">
              <span className="text-primary-foreground font-bold text-xl">U</span>
           </div>
-          <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t("welcome_back")}</CardTitle>
           <CardDescription>
-            Enter your credentials to access your dashboard
+            {t("enter_credentials")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -58,7 +60,7 @@ export default function Login() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email or University ID</FormLabel>
+                    <FormLabel>{t("email_id")}</FormLabel>
                     <FormControl>
                       <Input placeholder="student@uni.edu" {...field} className="h-11" />
                     </FormControl>
@@ -72,7 +74,7 @@ export default function Login() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center justify-between">
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel>{t("password")}</FormLabel>
                       <a href="#" className="text-xs text-primary hover:underline">Forgot password?</a>
                     </div>
                     <FormControl>
@@ -83,15 +85,15 @@ export default function Login() {
                 )}
               />
               <Button type="submit" className="w-full h-11 text-base shadow-lg shadow-primary/20">
-                Sign In
+                {t("sign_in")}
               </Button>
             </form>
           </Form>
         </CardContent>
         <CardFooter className="justify-center text-sm text-muted-foreground">
-          Don't have an account?{" "}
+          {t("no_account")}{" "}
           <Link href="/register">
-            <a className="text-primary font-medium hover:underline ml-1">Sign up</a>
+            <a className="text-primary font-medium hover:underline ml-1">{t("sign_up")}</a>
           </Link>
         </CardFooter>
       </Card>

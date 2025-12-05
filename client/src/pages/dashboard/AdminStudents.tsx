@@ -18,6 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLanguage } from "@/lib/i18n";
 
 // Mock student data for display
 const MOCK_STUDENTS = [
@@ -29,18 +30,20 @@ const MOCK_STUDENTS = [
 ];
 
 export default function AdminStudents() {
+  const { t } = useLanguage();
+
   return (
     <DashboardLayout role="admin">
       <div className="space-y-6">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Students Directory</h2>
-          <p className="text-muted-foreground">View and manage registered students.</p>
+          <h2 className="text-3xl font-bold tracking-tight">{t("all_students")}</h2>
+          <p className="text-muted-foreground">{t("role_admin_desc")}</p>
         </div>
 
         <div className="flex gap-4">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search students..." className="pl-9" />
+            <Input placeholder={t("search")} className="pl-9" />
           </div>
         </div>
 
@@ -49,11 +52,11 @@ export default function AdminStudents() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Faculty</TableHead>
+                  <TableHead>{t("student")}</TableHead>
+                  <TableHead>{t("faculty")}</TableHead>
                   <TableHead>GPA</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("status")}</TableHead>
+                  <TableHead className="text-right">{t("actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

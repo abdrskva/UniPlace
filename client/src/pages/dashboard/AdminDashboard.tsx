@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import { api } from "@/lib/storage";
 import { useState, useEffect } from "react";
+import { useLanguage } from "@/lib/i18n";
 
 const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))'];
 
@@ -26,6 +27,7 @@ export default function AdminDashboard() {
     totalApplications: 0,
     pendingApplications: 0
   });
+  const { t } = useLanguage();
 
   useEffect(() => {
     const projects = api.getProjects();
@@ -56,13 +58,13 @@ export default function AdminDashboard() {
     <DashboardLayout role="admin">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-3xl font-bold tracking-tight">University Overview</h2>
+          <h2 className="text-3xl font-bold tracking-tight">{t("uni_overview")}</h2>
           <div className="flex gap-2">
             <Button variant="outline">
-              <FileText className="w-4 h-4 mr-2" /> Generate Report
+              <FileText className="w-4 h-4 mr-2" /> {t("gen_report")}
             </Button>
             <Button>
-              <Download className="w-4 h-4 mr-2" /> Export PDF
+              <Download className="w-4 h-4 mr-2" /> {t("export_pdf")}
             </Button>
           </div>
         </div>
@@ -70,19 +72,19 @@ export default function AdminDashboard() {
         {/* Stats Row */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <Card>
-             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Total Projects</CardTitle></CardHeader>
+             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">{t("total_projects")}</CardTitle></CardHeader>
              <CardContent><div className="text-2xl font-bold">{stats.totalProjects}</div></CardContent>
           </Card>
           <Card>
-             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Active Projects</CardTitle></CardHeader>
+             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">{t("active_projects")}</CardTitle></CardHeader>
              <CardContent><div className="text-2xl font-bold">{stats.activeProjects}</div></CardContent>
           </Card>
           <Card>
-             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Total Applications</CardTitle></CardHeader>
+             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">{t("total_apps")}</CardTitle></CardHeader>
              <CardContent><div className="text-2xl font-bold">{stats.totalApplications}</div></CardContent>
           </Card>
           <Card>
-             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Pending Review</CardTitle></CardHeader>
+             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">{t("pending_review")}</CardTitle></CardHeader>
              <CardContent><div className="text-2xl font-bold">{stats.pendingApplications}</div></CardContent>
           </Card>
         </div>
@@ -91,7 +93,7 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>Students by Faculty</CardTitle>
+              <CardTitle>{t("students_by_faculty")}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
@@ -113,7 +115,7 @@ export default function AdminDashboard() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Project Status Distribution</CardTitle>
+              <CardTitle>{t("project_status_dist")}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
@@ -151,7 +153,7 @@ export default function AdminDashboard() {
         {/* Recent Activity Table */}
         <Card>
           <CardHeader>
-             <CardTitle>System Settings</CardTitle>
+             <CardTitle>{t("system_settings")}</CardTitle>
              <CardDescription>Global configurations for the academic year.</CardDescription>
           </CardHeader>
           <CardContent>

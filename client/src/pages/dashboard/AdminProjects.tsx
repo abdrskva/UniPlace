@@ -21,11 +21,13 @@ import {
 import { useState, useEffect } from "react";
 import { api, Project } from "@/lib/storage";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/lib/i18n";
 
 export default function AdminProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [search, setSearch] = useState("");
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   useEffect(() => {
     setProjects(api.getProjects());
@@ -46,29 +48,29 @@ export default function AdminProjects() {
 
   const filteredProjects = projects.filter(p => 
     p.title.toLowerCase().includes(search.toLowerCase()) || 
-    p.faculty.toLowerCase().includes(search.toLowerCase())
+    p.group.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
     <DashboardLayout role="admin">
       <div className="space-y-6">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">All Projects</h2>
-          <p className="text-muted-foreground">Manage and oversee all university projects.</p>
+          <h2 className="text-3xl font-bold tracking-tight">{t("all_projects")}</h2>
+          <p className="text-muted-foreground">{t("role_admin_desc")}</p>
         </div>
 
         <div className="flex gap-4">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="Search projects..." 
+              placeholder={t("search")}
               className="pl-9" 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <Button variant="outline">
-            <Filter className="w-4 h-4 mr-2" /> Filter
+            <Filter className="w-4 h-4 mr-2" /> {t("filter")}
           </Button>
         </div>
 
@@ -77,18 +79,18 @@ export default function AdminProjects() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Faculty</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Applications</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("project_title")}</TableHead>
+                  <TableHead>{t("group")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
+                  <TableHead>{t("spots")}</TableHead>
+                  <TableHead className="text-right">{t("actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredProjects.map((project) => (
                   <TableRow key={project.id}>
                     <TableCell className="font-medium">{project.title}</TableCell>
-                    <TableCell>{project.faculty}</TableCell>
+                    <TableCell>{project.group}</TableCell>
                     <TableCell>
                        <Badge variant={project.status === "Open" ? "default" : "secondary"}>{project.status}</Badge>
                     </TableCell>
@@ -102,10 +104,10 @@ export default function AdminProjects() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleStatusToggle(project)}>
-                            Mark as {project.status === "Open" ? "Completed" : "Open"}
+                            {project.status === "Open" ? t("mark_completed") : t("mark_open")}
                           </DropdownMenuItem>
                           <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(project.id)}>
-                            <Trash2 className="w-4 h-4 mr-2" /> Delete
+                            <Trash2 className="w-4 h-4 mr-2" /> {t("delete")}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

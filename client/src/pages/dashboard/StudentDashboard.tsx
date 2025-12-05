@@ -8,12 +8,14 @@ import { Calendar as CalendarIcon, Clock, AlertCircle } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
+import { useLanguage } from "@/lib/i18n";
 
 export default function StudentDashboard() {
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [projects, setProjects] = useState<Project[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [deadlines, setDeadlines] = useState<Deadline[]>([]);
+  const { t } = useLanguage();
 
   useEffect(() => {
     setProjects(api.getProjects());
@@ -26,8 +28,8 @@ export default function StudentDashboard() {
     <DashboardLayout role="student">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-3xl font-bold tracking-tight">Student Dashboard</h2>
-          <Button asChild><Link href="/student/projects">Find New Project</Link></Button>
+          <h2 className="text-3xl font-bold tracking-tight">{t("student_dashboard")}</h2>
+          <Button asChild><Link href="/student/projects">{t("find_project")}</Link></Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -37,13 +39,13 @@ export default function StudentDashboard() {
             {/* Progress Section */}
             <Card>
               <CardHeader>
-                <CardTitle>Internship Progress</CardTitle>
-                <CardDescription>Track your progress towards completion.</CardDescription>
+                <CardTitle>{t("internship_progress")}</CardTitle>
+                <CardDescription>{t("track_progress")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span>Progress</span>
+                    <span>{t("progress")}</span>
                     <span className="font-bold">65%</span>
                   </div>
                   <Progress value={65} className="h-3" />
@@ -55,7 +57,7 @@ export default function StudentDashboard() {
             {/* Active Applications */}
             <Card>
               <CardHeader>
-                <CardTitle>Recent Applications</CardTitle>
+                <CardTitle>{t("recent_apps")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -63,7 +65,7 @@ export default function StudentDashboard() {
                     <div key={app.id} className="flex items-center justify-between p-4 border rounded-lg bg-card hover:bg-muted/20 transition-colors">
                       <div className="space-y-1">
                         <h4 className="font-semibold">{app.projectTitle}</h4>
-                        <p className="text-sm text-muted-foreground">Applied on {new Date(app.date).toLocaleDateString()}</p>
+                        <p className="text-sm text-muted-foreground">{t("applied")} {new Date(app.date).toLocaleDateString()}</p>
                       </div>
                       <Badge 
                         variant={app.status === 'Approved' ? 'default' : app.status === 'Rejected' ? 'destructive' : 'secondary'}
@@ -81,7 +83,7 @@ export default function StudentDashboard() {
             {/* Available Projects */}
             <Card>
               <CardHeader>
-                <CardTitle>Recommended Projects</CardTitle>
+                <CardTitle>{t("rec_projects")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -90,13 +92,17 @@ export default function StudentDashboard() {
                       <div className="flex justify-between items-start">
                         <div>
                            <h4 className="font-semibold text-lg">{project.title}</h4>
-                           <p className="text-sm text-muted-foreground">{project.faculty}</p>
+                           <p className="text-sm text-muted-foreground">{project.group}</p>
                         </div>
-                        <Badge variant="outline">{project.spots - project.taken} spots left</Badge>
+                        <Badge variant={project.taken >= project.spots ? "destructive" : "outline"}>
+                          {project.taken >= project.spots 
+                            ? t("full") 
+                            : `${project.taken} / ${project.spots} ${t("spots_left")}`}
+                        </Badge>
                       </div>
                       <p className="text-sm text-muted-foreground line-clamp-2">{project.description}</p>
                       <Button size="sm" variant="secondary" className="w-full mt-2" asChild>
-                        <Link href="/student/projects">View Details</Link>
+                        <Link href="/student/projects">{t("view_details")}</Link>
                       </Button>
                     </div>
                   ))}
@@ -110,7 +116,7 @@ export default function StudentDashboard() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <CalendarIcon className="w-5 h-5" /> Deadlines
+                  <CalendarIcon className="w-5 h-5" /> {t("deadlines")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
