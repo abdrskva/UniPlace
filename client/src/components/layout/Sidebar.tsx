@@ -10,6 +10,7 @@ import {
   Settings,
   LogOut,
   PieChart,
+  ChevronRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -28,16 +29,17 @@ export function Sidebar({ role }: SidebarProps) {
 
   const roleLinks = {
     student: [
-      { name: "My Projects", href: "/student/projects", icon: FolderOpen },
-      { name: "Applications", href: "/student/applications", icon: FileText },
+      { name: "Projects", href: "/student/projects", icon: FolderOpen },
+      { name: "My Applications", href: "/student/applications", icon: FileText },
       { name: "Calendar", href: "/student/calendar", icon: Calendar },
-      { name: "Messages", href: "/student/messages", icon: MessageSquare },
+      { name: "Chat", href: "/student/chat", icon: MessageSquare },
     ],
     teacher: [
-      { name: "Manage Projects", href: "/teacher/projects", icon: FolderOpen },
+      { name: "My Projects", href: "/teacher/projects", icon: FolderOpen },
       { name: "Applications", href: "/teacher/applications", icon: FileText },
       { name: "Statistics", href: "/teacher/stats", icon: PieChart },
       { name: "Calendar", href: "/teacher/calendar", icon: Calendar },
+      { name: "Chat", href: "/teacher/chat", icon: MessageSquare },
     ],
     admin: [
       { name: "All Students", href: "/admin/students", icon: Users },
@@ -63,6 +65,9 @@ export function Sidebar({ role }: SidebarProps) {
       </div>
 
       <div className="flex-1 py-6 px-3 space-y-1 overflow-y-auto">
+        <div className="mb-2 px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Menu
+        </div>
         {links.map((link) => {
           const Icon = link.icon;
           const isActive = location === link.href;
@@ -80,12 +85,13 @@ export function Sidebar({ role }: SidebarProps) {
             >
               <Icon className={cn("w-4 h-4", isActive ? "text-current" : "text-muted-foreground group-hover:text-current")} />
               {link.name}
+              {isActive && <ChevronRight className="w-4 h-4 ml-auto opacity-50" />}
             </Link>
           );
         })}
       </div>
 
-      <div className="p-4 border-t">
+      <div className="p-4 border-t bg-sidebar/50">
         <div className="flex items-center gap-3 mb-4 px-2">
           <Avatar className="h-9 w-9 border">
             <AvatarImage src="https://github.com/shadcn.png" />
@@ -97,7 +103,7 @@ export function Sidebar({ role }: SidebarProps) {
           </div>
         </div>
         
-        <Button variant="outline" className="w-full justify-start text-muted-foreground" size="sm" asChild>
+        <Button variant="outline" className="w-full justify-start text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/20" size="sm" asChild>
           <Link href="/login">
             <LogOut className="w-4 h-4 mr-2" />
             Sign Out

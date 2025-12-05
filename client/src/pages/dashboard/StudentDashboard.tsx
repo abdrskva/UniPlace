@@ -3,20 +3,31 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { mockProjects, mockApplications } from "@/lib/mockData";
-import { Calendar as CalendarIcon, Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import { api, Project, Application, Deadline } from "@/lib/storage";
+import { Calendar as CalendarIcon, Clock, AlertCircle } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Link } from "wouter";
 
 export default function StudentDashboard() {
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [deadlines, setDeadlines] = useState<Deadline[]>([]);
+
+  useEffect(() => {
+    setProjects(api.getProjects());
+    const user = api.getUser();
+    setApplications(api.getApplications().filter(a => a.studentId === user.id));
+    setDeadlines(api.getDeadlines());
+  }, []);
 
   return (
     <DashboardLayout role="student">
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="text-3xl font-bold tracking-tight">Student Dashboard</h2>
-          <Button>Find New Project</Button>
+          <Button asChild><Link href="/student/projects">Find New Project</Link></Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -44,15 +55,15 @@ export default function StudentDashboard() {
             {/* Active Applications */}
             <Card>
               <CardHeader>
-                <CardTitle>My Applications</CardTitle>
+                <CardTitle>Recent Applications</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {mockApplications.map((app) => (
+                  {applications.slice(0, 3).map((app) => (
                     <div key={app.id} className="flex items-center justify-between p-4 border rounded-lg bg-card hover:bg-muted/20 transition-colors">
                       <div className="space-y-1">
                         <h4 className="font-semibold">{app.projectTitle}</h4>
-                        <p className="text-sm text-muted-foreground">Applied on {app.date}</p>
+                        <p className="text-sm text-muted-foreground">Applied on {new Date(app.date).toLocaleDateString()}</p>
                       </div>
                       <Badge 
                         variant={app.status === 'Approved' ? 'default' : app.status === 'Rejected' ? 'destructive' : 'secondary'}
@@ -62,6 +73,7 @@ export default function StudentDashboard() {
                       </Badge>
                     </div>
                   ))}
+                  {applications.length === 0 && <p className="text-sm text-muted-foreground">No applications yet.</p>}
                 </div>
               </CardContent>
             </Card>
@@ -73,24 +85,19 @@ export default function StudentDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {mockProjects.slice(0, 3).map((project) => (
+                  {projects.slice(0, 3).map((project) => (
                     <div key={project.id} className="p-4 border rounded-lg space-y-3">
                       <div className="flex justify-between items-start">
                         <div>
                            <h4 className="font-semibold text-lg">{project.title}</h4>
                            <p className="text-sm text-muted-foreground">{project.faculty}</p>
                         </div>
-                        <Badge variant="outline">{project.spots} spots left</Badge>
+                        <Badge variant="outline">{project.spots - project.taken} spots left</Badge>
                       </div>
                       <p className="text-sm text-muted-foreground line-clamp-2">{project.description}</p>
-                      <div className="flex items-center justify-between pt-2">
-                        <div className="flex gap-2">
-                          {project.tags.map(tag => (
-                            <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>
-                          ))}
-                        </div>
-                        <Button size="sm">View Details</Button>
-                      </div>
+                      <Button size="sm" variant="secondary" className="w-full mt-2" asChild>
+                        <Link href="/student/projects">View Details</Link>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -114,20 +121,15 @@ export default function StudentDashboard() {
                   className="rounded-md border shadow-sm"
                 />
                 <div className="mt-4 space-y-3">
-                  <div className="flex items-start gap-3 text-sm">
-                     <AlertCircle className="w-4 h-4 text-orange-500 mt-0.5" />
-                     <div>
-                        <p className="font-medium">Project Proposal Due</p>
-                        <p className="text-xs text-muted-foreground">Tomorrow, 11:59 PM</p>
-                     </div>
-                  </div>
-                  <div className="flex items-start gap-3 text-sm">
-                     <Clock className="w-4 h-4 text-blue-500 mt-0.5" />
-                     <div>
-                        <p className="font-medium">Weekly Report</p>
-                        <p className="text-xs text-muted-foreground">Friday, 5:00 PM</p>
-                     </div>
-                  </div>
+                   {deadlines.slice(0, 3).map(d => (
+                      <div key={d.id} className="flex items-start gap-3 text-sm">
+                        <AlertCircle className={`w-4 h-4 mt-0.5 ${d.status === 'Overdue' ? 'text-red-500' : 'text-orange-500'}`} />
+                        <div>
+                            <p className="font-medium">{d.title}</p>
+                            <p className="text-xs text-muted-foreground">{new Date(d.date).toLocaleDateString()}</p>
+                        </div>
+                      </div>
+                   ))}
                 </div>
               </CardContent>
             </Card>

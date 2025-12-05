@@ -1,0 +1,132 @@
+You have already generated a “UniPlace” frontend (student/teacher/admin dashboards, login, registration, profile, etc.). 
+
+Now UPDATE and IMPROVE this project instead of rewriting it from scratch.
+
+### 1. Make the whole UI more convenient and user-friendly
+
+- Keep the same main structure (landing + dashboards), but improve the layout:
+  - Add clear page titles in each view (e.g. “Student Dashboard”, “Teacher Dashboard”, “Admin Dashboard”, “Profile”).
+  - Make sidebars and top navigation consistent across all dashboard pages.
+  - Make the layout responsive and tidy: enough padding, spacing between cards and tables, readable font sizes.
+  - Add breadcrumbs or simple text like “Home / Student / Projects” at the top of each dashboard page so the user always knows where they are.
+  - Make tables scrollable horizontally on smaller screens.
+  - Add hover states for buttons and links.
+
+- Improve navigation:
+  - All main sections must be reachable via clear navigation:
+    - Student: Profile, Projects, My Applications, Deadlines/Calendar, Chat.
+    - Teacher: My Projects, Student Applications, Statistics, Calendar, Chat.
+    - Admin: Students, Projects, Reports, Settings.
+  - For routing: if you used React Router — keep using it and add the missing routes. If you used pure HTML/JS — use separate HTML sections/screens and show/hide them with JS, but make sure navigation buttons really switch content.
+
+- Add an easy way to “switch role” for demo purposes:
+  - At the top (header), add a simple dropdown: “Current role: Student / Teacher / Admin”.
+  - When the user selects a role in this dropdown, the UI shows the corresponding dashboard.
+  - This is just for demo, no real auth logic required, but the structure should make sense for a future backend.
+
+### 2. Make core entities editable (CRUD-like demo)
+
+For demo purposes, implement front-end “editability” for:
+
+1) User Profile:
+   - On the Profile page, all fields (name, email, faculty, language, etc.) should have an “Edit” button.
+   - When clicked:
+     - Turn fields into editable inputs.
+     - After clicking “Save”, store the data in `localStorage` so that refreshed page keeps updated values.
+   - No real backend, but code should be ready to later send this data to an API.
+
+2) Projects (for Teacher and Admin):
+   - Teacher dashboard:
+     - “Add project” form creates a new project object and adds it to an in-memory list (and into `localStorage` for persistence).
+     - In the project table, “Edit” opens a modal or inline-edit mode where teacher can change title, description, deadline, etc.
+     - “Delete” removes the project from the list.
+   - Admin dashboard:
+     - Should be able to view and filter all projects.
+     - Optional: allow status change (active/closed) from a dropdown.
+
+3) Student Applications:
+   - When a student clicks “Apply” to a project, add a new application entry to a “applications” list (simulated dataset) and show it in:
+     - Student “My Applications” table.
+     - Teacher “Student Applications” section.
+   - Teacher’s “Approve/Reject” buttons should:
+     - Update the status of that application (approved/rejected).
+     - Visually update it in both teacher’s and student’s views (you can re-render from the same JS data source).
+     - Use status colors: green (approved), yellow (pending), red (rejected).
+
+4) Deadlines / Calendar:
+   - Use a structured JS array for deadlines (project, date, status).
+   - Render this as:
+     - A list (for small screens)
+     - A simple calendar-like grid or grouped by date.
+   - Allow the teacher or admin to:
+     - Add a new deadline via a small form.
+     - Change status (on track, upcoming, overdue) → which changes color (green/yellow/red).
+   - Save deadlines in `localStorage` so they persist.
+
+### 3. Implement a working demo chat between teacher and student
+
+Create a **simple but functional messaging system** inside the same frontend, without a real backend, using JavaScript and `localStorage`. The architecture should be easy to replace with a REST or WebSocket API later.
+
+Requirements for the Chat:
+
+- Add a dedicated “Chat” section in Student and Teacher dashboards.
+- Layout of the chat:
+  - Left side: list of conversations (e.g. list of students for teachers, list of teachers for students).
+  - Right side: messages of the selected conversation.
+  - Bottom: input area with text field and “Send” button.
+
+- Data model (front-end demo only):
+  - Represent messages as an array of objects:
+    - { id, conversationId, senderRole ("student" or "teacher"), senderName, text, timestamp }
+  - Represent conversations as:
+    - { id, studentName, teacherName, lastMessagePreview, lastUpdated }
+
+- Behaviour:
+  - When a conversation is selected from the list, show its messages in the right panel.
+  - When user types a message and clicks “Send”:
+    - Add message to the messages array.
+    - Update the conversation’s last message and timestamp.
+    - Save conversations + messages in `localStorage`.
+    - Immediately show the new message in the chat window.
+
+- Role handling:
+  - Use the “current role” dropdown in the header (Student / Teacher) to define who is sending the message.
+  - If current role is “Student”:
+    - Messages sent should have senderRole = "student".
+  - If current role is “Teacher”:
+    - Messages sent should have senderRole = "teacher".
+  - Use different bubble styles and alignment for student vs teacher messages.
+
+- UI:
+  - Show conversation list with:
+    - Name of the other participant.
+    - Last message preview.
+    - Time of last message.
+  - Messages area:
+    - Bubbles aligned left/right depending on sender.
+    - Small timestamp under each message.
+  - Make the chat scrollable if there are many messages.
+
+- Implementation detail:
+  - Encapsulate chat logic into clear JS modules or React components (e.g. ChatSidebar, ChatWindow, MessageInput).
+  - Make functions like `loadChatFromLocalStorage()` and `saveChatToLocalStorage()` so that later they can be replaced by API calls.
+
+### 4. Prepare for future backend integration
+
+Even though this is front-end only for now:
+
+- Use clean, clearly named functions to handle:
+  - creating/updating/deleting projects
+  - applying to projects
+  - approving/rejecting applications
+  - sending messages in chat
+  - updating user profile
+- For each action, add a comment like `// TODO: replace with API call` so that a backend can be connected later.
+
+### 5. Final requirement
+
+Return the COMPLETE UPDATED CODE (HTML/CSS/JS or React components + routing), including:
+- All modified and new files.
+- Clear comments where you use `localStorage` and where the backend API will be plugged in.
+
+Make sure the UI is visually clean, user-friendly, fully navigable, and all main entities (profile, projects, applications, deadlines, chat) are editable and interactive on the front-end.

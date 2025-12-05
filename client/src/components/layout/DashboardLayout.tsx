@@ -1,9 +1,8 @@
 import { ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
-import { ChatWidget } from "@/components/ui/ChatWidget";
 import { Notifications } from "@/components/ui/Notifications";
 import { Button } from "@/components/ui/button";
-import { Search, Globe, Sun, Moon } from "lucide-react";
+import { Search, Globe, Sun, Moon, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useTheme } from "next-themes";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -13,6 +12,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useLocation, Link } from "wouter";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -21,6 +28,20 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const { theme, setTheme } = useTheme();
+  const [location, setLocation] = useLocation();
+
+  // Generate breadcrumbs
+  const pathSegments = location.split('/').filter(Boolean);
+  const breadcrumbs = pathSegments.map((segment, index) => {
+    const path = `/${pathSegments.slice(0, index + 1).join('/')}`;
+    const isLast = index === pathSegments.length - 1;
+    return { name: segment.charAt(0).toUpperCase() + segment.slice(1), path, isLast };
+  });
+
+  const handleRoleChange = (newRole: string) => {
+    // Redirect to the main dashboard of the selected role
+    setLocation(`/${newRole}`);
+  };
 
   return (
     <div className="flex min-h-screen bg-muted/10">
@@ -29,18 +50,39 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
         {/* Top Header */}
         <header className="h-16 border-b bg-background/80 backdrop-blur-sm px-6 flex items-center justify-between sticky top-0 z-10">
-          <div className="flex items-center gap-4 w-1/3">
-            <div className="relative w-full max-w-sm">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search projects, students..."
-                className="pl-9 h-9 bg-muted/50 border-none focus-visible:ring-1"
-              />
+          
+          {/* Breadcrumbs & Role Switcher */}
+          <div className="flex items-center gap-6">
+            <div className="flex items-center text-sm text-muted-foreground">
+               <Link href="/" className="hover:text-primary transition-colors">Home</Link>
+               {breadcrumbs.map((crumb, i) => (
+                 <div key={i} className="flex items-center">
+                   <ChevronRight className="w-4 h-4 mx-1" />
+                   {crumb.isLast ? (
+                     <span className="font-medium text-foreground">{crumb.name}</span>
+                   ) : (
+                     <Link href={crumb.path} className="hover:text-primary transition-colors">{crumb.name}</Link>
+                   )}
+                 </div>
+               ))}
             </div>
           </div>
 
           <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 mr-4 bg-muted/50 p-1 rounded-lg border">
+               <span className="text-xs font-medium px-2 text-muted-foreground">View as:</span>
+               <Select value={role} onValueChange={handleRoleChange}>
+                 <SelectTrigger className="h-7 w-[100px] border-none shadow-none bg-transparent text-xs focus:ring-0">
+                   <SelectValue placeholder="Select Role" />
+                 </SelectTrigger>
+                 <SelectContent>
+                   <SelectItem value="student">Student</SelectItem>
+                   <SelectItem value="teacher">Teacher</SelectItem>
+                   <SelectItem value="admin">Admin</SelectItem>
+                 </SelectContent>
+               </Select>
+            </div>
+
             <Button
               variant="ghost"
               size="icon"
@@ -74,14 +116,12 @@ export function DashboardLayout({ children, role }: DashboardLayoutProps) {
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-6">
-          <div className="max-w-7xl mx-auto animate-in fade-in duration-500">
+        <main className="flex-1 overflow-y-auto p-6 md:p-8">
+          <div className="max-w-7xl mx-auto animate-in fade-in duration-500 pb-10">
             {children}
           </div>
         </main>
       </div>
-      
-      <ChatWidget />
     </div>
   );
 }

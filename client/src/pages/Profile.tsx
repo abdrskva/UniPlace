@@ -6,11 +6,39 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, User, Lock, Save } from "lucide-react";
+import { Shield, Save, Edit2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { api, User } from "@/lib/storage";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Profile() {
+  const [user, setUser] = useState<User | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState<User | null>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const userData = api.getUser();
+    setUser(userData);
+    setFormData(userData);
+  }, []);
+
+  const handleSave = () => {
+    if (formData) {
+      api.updateUser(formData);
+      setUser(formData);
+      setIsEditing(false);
+      toast({
+        title: "Profile Updated",
+        description: "Your changes have been saved successfully.",
+      });
+    }
+  };
+
+  if (!user || !formData) return null;
+
   return (
-    <DashboardLayout role="student"> {/* Using student layout as generic wrapper, role mainly affects sidebar */}
+    <DashboardLayout role={user.role}>
       <div className="space-y-6">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Profile Settings</h2>
@@ -25,35 +53,56 @@ export default function Profile() {
           
           <TabsContent value="general" className="space-y-4">
             <Card>
-              <CardHeader>
-                <CardTitle>Personal Information</CardTitle>
-                <CardDescription>Update your profile details here.</CardDescription>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                   <CardTitle>Personal Information</CardTitle>
+                   <CardDescription>Update your profile details here.</CardDescription>
+                </div>
+                {!isEditing && (
+                  <Button variant="outline" onClick={() => setIsEditing(true)}>
+                    <Edit2 className="w-4 h-4 mr-2" /> Edit Profile
+                  </Button>
+                )}
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-center gap-6">
                   <Avatar className="h-24 w-24 border-4 border-background shadow-sm">
-                    <AvatarImage src="https://github.com/shadcn.png" />
-                    <AvatarFallback>JD</AvatarFallback>
+                    <AvatarImage src={user.avatar} />
+                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                   </Avatar>
-                  <Button variant="outline">Change Avatar</Button>
+                  {isEditing && <Button variant="outline">Change Avatar</Button>}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label htmlFor="name">Full Name</Label>
-                    <Input id="name" defaultValue="John Doe" />
+                    <Input 
+                      id="name" 
+                      value={formData.name} 
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      disabled={!isEditing} 
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="email">Email</Label>
-                    <Input id="email" defaultValue="john.doe@uni.edu" />
+                    <Input 
+                      id="email" 
+                      value={formData.email} 
+                      onChange={(e) => setFormData({...formData, email: e.target.value})}
+                      disabled={!isEditing} 
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="id">University ID</Label>
-                    <Input id="id" defaultValue="20210056" disabled className="bg-muted" />
+                    <Input id="id" value={formData.id} disabled className="bg-muted" />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="faculty">Faculty</Label>
-                    <Select defaultValue="Computer Science">
+                    <Select 
+                       disabled={!isEditing} 
+                       value={formData.faculty}
+                       onValueChange={(val) => setFormData({...formData, faculty: val})}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Select faculty" />
                       </SelectTrigger>
@@ -64,15 +113,30 @@ export default function Profile() {
                       </SelectContent>
                     </Select>
                   </div>
+                  <div className="space-y-2 md:col-span-2">
+                    <Label htmlFor="bio">Bio</Label>
+                    <Input 
+                      id="bio" 
+                      value={formData.bio || ""} 
+                      onChange={(e) => setFormData({...formData, bio: e.target.value})}
+                      disabled={!isEditing} 
+                      placeholder="Tell us about yourself"
+                    />
+                  </div>
                 </div>
               </CardContent>
-              <CardFooter className="flex justify-end gap-2">
-                <Button variant="outline">Cancel</Button>
-                <Button>
-                  <Save className="w-4 h-4 mr-2" />
-                  Save Changes
-                </Button>
-              </CardFooter>
+              {isEditing && (
+                <CardFooter className="flex justify-end gap-2 bg-muted/10 pt-4">
+                  <Button variant="outline" onClick={() => {
+                    setIsEditing(false);
+                    setFormData(user);
+                  }}>Cancel</Button>
+                  <Button onClick={handleSave}>
+                    <Save className="w-4 h-4 mr-2" />
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              )}
             </Card>
           </TabsContent>
 

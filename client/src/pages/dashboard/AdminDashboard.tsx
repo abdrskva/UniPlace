@@ -1,7 +1,6 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockStats } from "@/lib/mockData";
 import { Download, FileText, Settings } from "lucide-react";
 import {
   BarChart,
@@ -15,30 +14,44 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { api } from "@/lib/storage";
+import { useState, useEffect } from "react";
 
-const data = [
-  { name: 'CS', students: 400 },
-  { name: 'Eng', students: 300 },
-  { name: 'Bus', students: 200 },
-  { name: 'Arts', students: 150 },
-  { name: 'Med', students: 100 },
-];
-
-const pieData = [
-  { name: 'Active', value: 42, color: 'hsl(var(--chart-1))' },
-  { name: 'Completed', value: 30, color: 'hsl(var(--chart-2))' },
-  { name: 'Pending', value: 13, color: 'hsl(var(--chart-3))' },
-];
+const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))'];
 
 export default function AdminDashboard() {
+  const [stats, setStats] = useState({
+    totalProjects: 0,
+    activeProjects: 0,
+    totalApplications: 0,
+    pendingApplications: 0
+  });
+
+  useEffect(() => {
+    const projects = api.getProjects();
+    const apps = api.getApplications();
+    
+    setStats({
+      totalProjects: projects.length,
+      activeProjects: projects.filter(p => p.status === "Open").length,
+      totalApplications: apps.length,
+      pendingApplications: apps.filter(a => a.status === "Pending").length
+    });
+  }, []);
+
+  const pieData = [
+    { name: 'Active', value: stats.activeProjects },
+    { name: 'Completed', value: stats.totalProjects - stats.activeProjects },
+  ];
+
+  // Mock faculty data
+  const barData = [
+    { name: 'CS', students: 150 },
+    { name: 'Eng', students: 120 },
+    { name: 'Bus', students: 90 },
+    { name: 'Arts', students: 60 },
+  ];
+
   return (
     <DashboardLayout role="admin">
       <div className="space-y-6">
@@ -56,18 +69,22 @@ export default function AdminDashboard() {
 
         {/* Stats Row */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {Object.entries(mockStats).slice(0, 4).map(([key, value]) => (
-            <Card key={key}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground capitalize">
-                  {key.replace(/([A-Z])/g, ' $1').trim()}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{value}</div>
-              </CardContent>
-            </Card>
-          ))}
+          <Card>
+             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Total Projects</CardTitle></CardHeader>
+             <CardContent><div className="text-2xl font-bold">{stats.totalProjects}</div></CardContent>
+          </Card>
+          <Card>
+             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Active Projects</CardTitle></CardHeader>
+             <CardContent><div className="text-2xl font-bold">{stats.activeProjects}</div></CardContent>
+          </Card>
+          <Card>
+             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Total Applications</CardTitle></CardHeader>
+             <CardContent><div className="text-2xl font-bold">{stats.totalApplications}</div></CardContent>
+          </Card>
+          <Card>
+             <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Pending Review</CardTitle></CardHeader>
+             <CardContent><div className="text-2xl font-bold">{stats.pendingApplications}</div></CardContent>
+          </Card>
         </div>
 
         {/* Charts Row */}
@@ -79,7 +96,7 @@ export default function AdminDashboard() {
             <CardContent>
               <div className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data}>
+                  <BarChart data={barData}>
                     <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                     <XAxis dataKey="name" className="text-xs" />
                     <YAxis className="text-xs" />
@@ -112,7 +129,7 @@ export default function AdminDashboard() {
                       dataKey="value"
                     >
                       {pieData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip />
@@ -120,9 +137,9 @@ export default function AdminDashboard() {
                 </ResponsiveContainer>
               </div>
               <div className="flex justify-center gap-4 text-sm">
-                 {pieData.map((entry) => (
+                 {pieData.map((entry, index) => (
                    <div key={entry.name} className="flex items-center gap-2">
-                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
+                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
                      <span>{entry.name}</span>
                    </div>
                  ))}
