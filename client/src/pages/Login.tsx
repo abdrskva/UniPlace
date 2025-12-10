@@ -12,8 +12,17 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { useLanguage } from "@/lib/i18n";
+
+const API_BASE = "http://localhost:3000";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -23,6 +32,7 @@ const loginSchema = z.object({
 export default function Login() {
   const [, setLocation] = useLocation();
   const { t } = useLanguage();
+
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -31,13 +41,35 @@ export default function Login() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof loginSchema>) {
-    console.log(values);
-    // Mock login logic
-    if (values.email.includes("student")) setLocation("/student");
-    else if (values.email.includes("teacher")) setLocation("/teacher");
-    else if (values.email.includes("admin")) setLocation("/admin");
-    else setLocation("/student"); // Default
+  async function onSubmit(values: z.infer<typeof loginSchema>) {
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          email: values.email,
+          password: values.password,
+        }),
+      });
+
+      const data = await res.json();
+      console.log("LOGIN RESPONSE:", data);
+
+      if (!res.ok) {
+        alert("❌ " + (data.error || "Login failed"));
+        return;
+      }
+
+      let redirect = "/student";
+      if (data.role === "teacher") redirect = "/teacher";
+      else if (data.role === "admin") redirect = "/admin";
+
+      setLocation(redirect);
+    } catch (err) {
+      console.error("LOGIN ERROR:", err);
+      alert("❌ Ошибка при входе");
+    }
   }
 
   return (
@@ -45,12 +77,12 @@ export default function Login() {
       <Card className="w-full max-w-md border-none shadow-2xl">
         <CardHeader className="space-y-1 text-center">
           <div className="w-12 h-12 bg-primary rounded-lg mx-auto mb-4 flex items-center justify-center">
-             <span className="text-primary-foreground font-bold text-xl">U</span>
+            <span className="text-primary-foreground font-bold text-xl">U</span>
           </div>
-          <CardTitle className="text-2xl font-bold">{t("welcome_back")}</CardTitle>
-          <CardDescription>
-            {t("enter_credentials")}
-          </CardDescription>
+          <CardTitle className="text-2xl font-bold">
+            {t("welcome_back")}
+          </CardTitle>
+          <CardDescription>{t("enter_credentials")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -62,7 +94,11 @@ export default function Login() {
                   <FormItem>
                     <FormLabel>{t("email_id")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="student@uni.edu" {...field} className="h-11" />
+                      <Input
+                        placeholder="student@uni.edu"
+                        {...field}
+                        className="h-11"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -75,16 +111,29 @@ export default function Login() {
                   <FormItem>
                     <div className="flex items-center justify-between">
                       <FormLabel>{t("password")}</FormLabel>
-                      <a href="#" className="text-xs text-primary hover:underline">Forgot password?</a>
+                      <a
+                        href="#"
+                        className="text-xs text-primary hover:underline"
+                      >
+                        Forgot password?
+                      </a>
                     </div>
                     <FormControl>
-                      <Input type="password" placeholder="••••••" {...field} className="h-11" />
+                      <Input
+                        type="password"
+                        placeholder="••••••"
+                        {...field}
+                        className="h-11"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full h-11 text-base shadow-lg shadow-primary/20">
+              <Button
+                type="submit"
+                className="w-full h-11 text-base shadow-lg shadow-primary/20"
+              >
                 {t("sign_in")}
               </Button>
             </form>
@@ -93,7 +142,9 @@ export default function Login() {
         <CardFooter className="justify-center text-sm text-muted-foreground">
           {t("no_account")}{" "}
           <Link href="/register">
-            <a className="text-primary font-medium hover:underline ml-1">{t("sign_up")}</a>
+            <a className="text-primary font-medium hover:underline ml-1">
+              {t("sign_up")}
+            </a>
           </Link>
         </CardFooter>
       </Card>

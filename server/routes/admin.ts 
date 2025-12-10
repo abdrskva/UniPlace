@@ -1,0 +1,23 @@
+import express from "express";
+import { requireRole } from "../middleware/requireRole";
+import { db } from "../db";
+import { users, projects, applications } from "../schema";
+
+const router = express.Router();
+
+// доступ только админу
+router.use(requireRole("admin"));
+
+router.get("/users", async (_, res) => {
+  res.json(await db.select().from(users));
+});
+
+router.get("/projects", async (_, res) => {
+  res.json(await db.select().from(projects));
+});
+
+router.get("/applications", async (_, res) => {
+  res.json(await db.select().from(applications));
+});
+
+export default router;
